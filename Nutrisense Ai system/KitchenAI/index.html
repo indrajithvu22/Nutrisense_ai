@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>NutriSense AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root { --primary: #FF6B6B; --secondary: #4ECDC4; --text-dark: #2D3436; --text-light: #636e72; --bg-gradient: radial-gradient(at 0% 0%, hsla(339,49%,91%,1) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225,39%,95%,1) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,91%,1) 0, transparent 50%); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Outfit', sans-serif; margin: 0; padding: 0; background: #f0f2f5; background-image: var(--bg-gradient); height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    header { flex-shrink: 0; position: relative; z-index: 100; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02); }
+    
+    .brand { font-weight: 800; font-size: 1.3rem; background: linear-gradient(45deg, var(--primary), #ff8e8e); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 8px; }
+    
+    /* Header Controls Area */
+    .header-controls { display: flex; align-items: center; gap: 10px; }
+
+    #status-pill { font-size: 0.7rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .online { background: #e6fffa; color: #38b2ac; border: 1px solid #b2f5ea; }
+    .offline { background: #fff5f5; color: #e53e3e; border: 1px solid #feb2b2; }
+
+    /* Hamburger Menu Button */
+    .btn-menu { background: transparent; border: none; font-size: 1.2rem; color: var(--text-dark); cursor: pointer; padding: 5px; }
+
+    #main-content { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 100px; scroll-behavior: smooth; position: relative; }
+    .screen { max-width: 600px; margin: 0 auto; width: 100%; animation: fadeIn 0.4s ease-out; }
+    .hidden { display: none !important; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .home-hero { text-align: center; margin-top: 40px; padding: 40px 20px; background: white; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.05); }
+    .hero-icon { font-size: 4rem; margin-bottom: 20px; display: block; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .home-hero h1 { margin: 0; color: var(--text-dark); font-size: 2rem; }
+    .home-hero p { color: var(--text-light); line-height: 1.6; margin-top: 10px; }
+
+    /* Updated Toolbar */
+    .toolbar { display: flex; gap: 10px; margin-bottom: 20px; }
+    .btn { flex: 1; padding: 12px; border: none; border-radius: 12px; font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.1s; }
+    .btn:active { transform: scale(0.97); }
+    
+    .btn-pdf { background: #2D3436; color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+    .btn-back { background: white; color: var(--text-dark); border: 1px solid #e0e0e0; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+    .recipe-card { background: white; border-radius: 24px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    #recipe-content h2 { font-size: 1.8rem; margin-top: 0; color: var(--text-dark); line-height: 1.2; text-align: center;}
+    .desc { color: var(--text-light); font-size: 0.95rem; font-style: italic; text-align: center; display: block; margin-bottom: 25px; }
+    h3 { font-size: 1.1rem; color: var(--text-dark); margin-top: 25px; border-bottom: 2px solid #f0f2f5; padding-bottom: 8px; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 10px 0; border-bottom: 1px solid #f8f9fa; font-size: 0.95rem; color: #444; line-height: 1.5; }
+    .tip-box { background: #fff8e1; border: 1px solid #ffe082; padding: 15px; border-radius: 12px; margin-top: 30px; color: #795548; font-size: 0.9rem; display: flex; gap: 10px; }
+    .loading-status { text-align: center; color: #888; padding: 40px; font-style: italic;}
+    
+    .bottom-bar-container { position: fixed; bottom: 0; left: 0; width: 100%; z-index: 1000; pointer-events: none; padding: 20px; display: flex; justify-content: center; }
+    .remix-pill { pointer-events: auto; width: 100%; max-width: 600px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); padding: 8px 8px 8px 20px; border-radius: 50px; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.6); }
+    .bottom-bar-container.hidden { display: none; }
+    .remix-input { flex: 1; border: none; background: transparent; font-family: 'Outfit', sans-serif; font-size: 1rem; color: #333; padding: 5px 0; }
+    .remix-input:focus { outline: none; }
+    .btn-remix { width: 45px; height: 45px; border-radius: 50%; background: var(--text-dark); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+
+    /* History Sidebar Styles */
+    #history-sidebar { position: fixed; top: 0; right: -300px; width: 300px; height: 100%; background: white; z-index: 2000; box-shadow: -5px 0 30px rgba(0,0,0,0.1); transition: right 0.3s ease; display: flex; flex-direction: column; }
+    #history-sidebar.open { right: 0; }
+    .sidebar-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; }
+    .sidebar-title { font-weight: 700; color: var(--text-dark); }
+    .close-sidebar { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: #666; }
+    .history-list { list-style: none; padding: 0; margin: 0; overflow-y: auto; flex: 1; }
+    .history-item { padding: 15px 20px; border-bottom: 1px solid #f0f0f0; cursor: pointer; transition: background 0.2s; }
+    .history-item:hover { background: #f9f9f9; }
+    .history-item h4 { margin: 0 0 5px 0; font-size: 1rem; color: var(--text-dark); }
+    .history-item span { font-size: 0.8rem; color: var(--text-light); }
+    .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); z-index: 1500; display: none; opacity: 0; transition: opacity 0.3s; }
+    .overlay.active { display: block; opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div id="overlay" class="overlay" onclick="toggleHistory()"></div>
+
+  <div id="history-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-title"><i class="fa-solid fa-clock-rotate-left"></i> Recipe History</div>
+      <button class="close-sidebar" onclick="toggleHistory()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul id="history-list" class="history-list">
+      <li style="padding:20px; text-align:center; color:#999; font-size:0.9rem;">No history yet.</li>
+    </ul>
+  </div>
+
+  <header>
+    <div class="brand"><i class="fa-solid fa-fire-burner"></i> NutriSense</div>
+    <div class="header-controls">
+      <div id="status-pill" class="offline">...</div>
+      <button class="btn-menu" onclick="toggleHistory()"><i class="fa-solid fa-bars"></i></button>
+    </div>
+  </header>
+
+  <div id="main-content">
+    <div id="home-screen" class="screen">
+      <div class="home-hero">
+        <span class="hero-icon">👨‍🍳</span>
+        <h1>Kitchen AI</h1>
+        <p>Your personal chef is ready.</p>
+        <p style="font-size: 0.9rem; background: #f8f9fa; display: inline-block; padding: 8px 16px; border-radius: 20px;">
+          <i class="fa-solid fa-wifi"></i> Scan ingredients to start
+        </p>
+      </div>
+    </div>
+
+    <div id="recipe-screen" class="screen hidden">
+      <div class="toolbar">
+        <button class="btn btn-back" onclick="goHome()"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <button class="btn btn-pdf" onclick="saveAsPDF()"><i class="fa-solid fa-file-pdf"></i> Save PDF</button>
+      </div>
+      
+      <div class="recipe-card" id="recipe-card-container">
+        <div id="recipe-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="remix-bar-container" class="bottom-bar-container hidden">
+    <div class="remix-pill">
+      <input type="text" id="remix-input" class="remix-input" placeholder="Change it (e.g. 'Spicy' or 'Just Apple')...">
+      <button class="btn-remix" onclick="sendRemix()"><i class="fa-solid fa-arrow-up"></i></button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCGTAt0-GuKfgwd573z0O2wnmG7dR0b-kE",
+      authDomain: "nutrisense-ai-9014d.firebaseapp.com",
+      databaseURL: "https://nutrisense-ai-9014d-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "nutrisense-ai-9014d",
+      storageBucket: "nutrisense-ai-9014d.firebasestorage.app",
+      messagingSenderId: "1000173599616",
+      appId: "1:1000173599616:web:e195b6a2d26faf63fd5f65"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // DOM Elements
+    const homeScreen = document.getElementById('home-screen');
+    const recipeScreen = document.getElementById('recipe-screen');
+    const recipeContent = document.getElementById('recipe-content');
+    const statusPill = document.getElementById('status-pill');
+    const remixInput = document.getElementById('remix-input');
+    const remixBarContainer = document.getElementById('remix-bar-container');
+    const sidebar = document.getElementById('history-sidebar');
+    const overlay = document.getElementById('overlay');
+    const historyList = document.getElementById('history-list');
+
+    // Local Storage Key
+    const STORAGE_KEY = 'nutrisense_history';
+
+    // --- NAVIGATION ---
+    function goHome() {
+      // Just hide recipe screen, don't delete data
+      recipeScreen.classList.add('hidden');
+      remixBarContainer.classList.add('hidden');
+      homeScreen.classList.remove('hidden');
+      window.scrollTo(0,0);
+    }
+
+    function showRecipe() {
+      homeScreen.classList.add('hidden');
+      recipeScreen.classList.remove('hidden');
+      remixBarContainer.classList.remove('hidden');
+    }
+
+    // --- HISTORY SIDEBAR LOGIC ---
+    function toggleHistory() {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('active');
+      if(sidebar.classList.contains('open')) {
+        renderHistory();
+      }
+    }
+
+    function saveToHistory(html) {
+      if(!html || html.length < 100 || html.includes("loading-status")) return;
+
+      let history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      
+      // Extract title roughly from HTML (Looking for H2)
+      const titleMatch = html.match(/<h2>(.*?)<\/h2>/);
+      const title = titleMatch ? titleMatch[1] : "Untitled Recipe";
+      const timestamp = new Date().toLocaleString();
+
+      // Avoid duplicates (simple check against last item)
+      if(history.length > 0 && history[0].html === html) return;
+
+      const newEntry = { title, html, timestamp };
+      history.unshift(newEntry); // Add to top
+      
+      // Limit to last 20 recipes
+      if(history.length > 20) history.pop();
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      historyList.innerHTML = "";
+      
+      if(history.length === 0) {
+        historyList.innerHTML = '<li style="padding:20px; text-align:center; color:#999; font-size:0.9rem;">No history yet.</li>';
+        return;
+      }
+
+      history.forEach((item, index) => {
+        const li = document.createElement('li');
+        li.className = 'history-item';
+        li.innerHTML = `<h4>${item.title}</h4><span>${item.timestamp}</span>`;
+        li.onclick = () => loadFromHistory(index);
+        historyList.appendChild(li);
+      });
+    }
+
+    function loadFromHistory(index) {
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if(history[index]) {
+        recipeContent.innerHTML = history[index].html;
+        toggleHistory(); // Close sidebar
+        showRecipe();
+      }
+    }
+
+    // --- PDF LOGIC ---
+    function saveAsPDF() {
+      const element = document.getElementById('recipe-card-container');
+      const opt = {
+        margin:       10,
+        filename:     'NutriSense_Recipe.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2 },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      // Use html2pdf library
+      html2pdf().set(opt).from(element).save();
+    }
+
+    // --- FIREBASE LOGIC ---
+    function sendRemix() {
+      const prompt = remixInput.value;
+      if(prompt.trim() === "") return;
+      recipeContent.innerHTML = "<div class='loading-status'>Chef AI is rewriting...<br>Requested: \""+prompt+"\"</div>";
+      remixInput.value = ""; 
+      db.ref('/recipe/prompt').set(prompt);
+      document.getElementById('main-content').scrollTo(0,0);
+    }
+
+    db.ref('.info/connected').on('value', (snap) => {
+      if (snap.val() === true) { statusPill.innerHTML = "● Online"; statusPill.className = "online"; }
+      else { statusPill.innerHTML = "○ Offline"; statusPill.className = "offline"; }
+    });
+
+    db.ref('/recipe/html').on('value', (snapshot) => {
+      const data = snapshot.val();
+      
+      // If waiting, just stay wherever we are (usually home), don't force home
+      if (!data || data === "WAITING") { 
+        // Optional: If you want to force home when DB clears, uncomment:
+        // goHome(); 
+      } 
+      else if (data.includes("loading-status")) { 
+        recipeContent.innerHTML = data; 
+        showRecipe(); 
+      } 
+      else if (data.length > 50) { 
+        recipeContent.innerHTML = data; 
+        showRecipe();
+        // Automatically save to history when a valid recipe loads
+        saveToHistory(data);
+      }
+    });
+  </script>
+</body>
+</html>
